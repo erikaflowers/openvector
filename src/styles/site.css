@@ -2,75 +2,19 @@
    Zero-Vector Design — Site Styles
    ======================================== */
 
-/* --- Proxima Nova (self-hosted OTF) --- */
+/* --- Figtree (self-hosted, SIL Open Font License) --- */
 @font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-Light.otf') format('opentype');
-  font-weight: 300;
+  font-family: 'Figtree';
+  src: url('/fonts/figtree/figtree-var.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-LightIt.otf') format('opentype');
-  font-weight: 300;
+  font-family: 'Figtree';
+  src: url('/fonts/figtree/figtree-italic-var.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-RegularItalic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-Semibold.otf') format('opentype');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-SemiboldIt.otf') format('opentype');
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-Bold.otf') format('opentype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-BoldIt.otf') format('opentype');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-Extrabld.otf') format('opentype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova/ProximaNova-Black.otf') format('opentype');
-  font-weight: 900;
-  font-style: normal;
   font-display: swap;
 }
 
@@ -103,7 +47,7 @@
   --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --font-ui: 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Spacing */
   --container-max: 1100px;
