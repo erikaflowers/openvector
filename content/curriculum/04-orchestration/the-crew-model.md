@@ -4,12 +4,12 @@ title: The Crew Model
 subtitle: They are not assistants. They are crew.
 duration: 22 min
 status: available
-updatedAt: "2026-09-28"
+updatedAt: "2026-10-01"
 ---
 
 ## From Assistants to Crew
 
-Most people use AI agents as assistants. They ask a question, get an answer, move on. The agent has no memory between sessions, no persistent identity, no area of ownership. Every conversation starts from scratch.
+Most people use AI agents as assistants. They ask a question, get an answer, move on. The agent may remember a few of your preferences (Claude Code keeps auto memory notes), but it has no persistent identity, no defined role, no area of ownership. Every conversation starts as a generalist.
 
 The crew model is different. Each agent has a name, a role, a domain, and a persistent briefing (CLAUDE.md). They are not interchangeable helpers; they are specialists with continuity. When you open a session with your frontend agent, it already knows the project, the conventions, and its responsibilities. It picks up where it left off.
 
@@ -119,5 +119,5 @@ Total wall clock time: maybe 45 minutes. The quality is higher than if one agent
 :::resources{title="Go Deeper"}
 - [Team Topologies by Skelton & Pais](https://teamtopologies.com/). The best book on team structure and interaction patterns. Directly applicable to designing agent crews.
 - [The Manager's Path by Camille Fournier](https://www.oreilly.com/library/view/the-managers-path/9781491973882/). On transitioning from individual contributor to technical leader. The same shift happens when you move from solo coding to directing a crew.
-- [Anthropic Claude Code Documentation](https://docs.anthropic.com/en/docs/claude-code). Official documentation on project files, context management, and multi-session workflows.
+- [Anthropic Claude Code Documentation](https://code.claude.com/docs). Official documentation on project files, context management, and multi-session workflows.
 :::

@@ -4,6 +4,7 @@ title: Quality Gates
 subtitle: When to stop and verify.
 duration: 18 min
 status: available
+updatedAt: "2026-10-06"
 ---
 
 ## What Is a Quality Gate?
@@ -50,6 +51,8 @@ Some quality gates can be automated. A linter checks code style. A type checker 
 
 Set up automated gates early. Even a basic setup (a linter and a build check) catches a surprising number of issues. The agent writes code that works but uses double quotes when your project uses single quotes. The linter catches it. The agent forgets to import a component. The build fails and reports exactly what is missing.
 
+Claude Code can run these gates for you. [Hooks](https://code.claude.com/docs/en/hooks) are shell commands that run automatically before or after the agent acts, for example running your linter after every file edit or your build before a commit. When a check fails, the hook can report the error back to the agent, so it can fix the problem before you review the work.
+
 Automated gates are fast, consistent, and never skip steps. Human gates are flexible, contextual, and can catch things automation misses. Use both. Automate what can be automated. Manually review what requires judgment.
 
 ## When the Agent Pushes Back
@@ -69,6 +72,8 @@ A dedicated reviewer agent is one of the most effective quality gates. After a b
 The reviewer's CLAUDE.md should focus on what to look for: "Check for bugs, edge cases, accessibility issues, convention violations, and security concerns. Do not rewrite anything. Report what you find and rank it by severity."
 
 A reviewer agent typically finds issues that the builder would not catch in its own work. It spots the missing null check, the accessibility violation, the CSS that breaks on mobile. It is an extra pair of eyes that never gets tired and has no ego about the code it reviews.
+
+You don't need a second terminal to try this. Claude Code ships with a `/code-review` command that checks your current changes for bugs, and `/security-review` that looks for security problems. To run your own reviewer with your own rules, save it as a [subagent](https://code.claude.com/docs/en/sub-agents) (see the Multi-Agent Systems lesson). It reviews in its own fresh context and reports back to your session.
 
 ## Recovery When Gates Fail
 
@@ -99,4 +104,5 @@ Git makes recovery safe. You committed after each stage, right? Then reverting i
 - [The Checklist Manifesto by Atul Gawande](https://atulgawande.com/book/the-checklist-manifesto/). How simple checklists prevent complex failures. Originally about surgery, but directly applicable to software.
 - [Accelerate by Forsgren, Humble & Kim](https://itrevolution.com/product/accelerate/). Research-backed evidence that quality gates (continuous integration, testing) accelerate delivery rather than slowing it down.
 - [Code Review Best Practices (Google)](https://google.github.io/eng-practices/review/). Google's internal code review guidelines, and the gold standard for what to look for in code review.
+- [Claude Code commands](https://code.claude.com/docs/en/commands). Built-in review commands, including /code-review and /security-review.
 :::

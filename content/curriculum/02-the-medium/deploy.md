@@ -4,12 +4,12 @@ title: Deployment
 subtitle: From localhost to the world.
 duration: 15 min
 status: available
-updatedAt: "2026-09-28"
+updatedAt: "2026-10-14"
 ---
 
 ## Deployment, Revisited
 
-You learned about deployment in Level 00: what it means, static vs. dynamic, hosting platforms. This lesson is the hands-on version. You are going to take a real project and get it live.
+You learned about deployment in Level 00: what it means, static vs. dynamic, the build step, and how to drag a folder onto Netlify Drop for a first live URL. This lesson is the full pipeline. You are going to connect a real project's GitHub repository to Netlify, so every push goes live without you uploading anything.
 
 The difference between "knowing about deployment" and "having deployed" is enormous. Once you have done it once, the mystery disappears. It becomes a routine step: push code, site updates. But that first time matters.
 
@@ -25,7 +25,7 @@ Your project works locally: Run npm run dev, open it in the browser, and click t
 
 Your code is committed and pushed: The hosting platform deploys from your GitHub repository. If your latest changes are not pushed, the deployed version will be behind.
 
-No secrets in the code: Check that .env is in your .gitignore. API keys, passwords, and tokens should never be committed. If they are, rotate them immediately.
+No secrets in the code: Check that .env is in your .gitignore. API keys, passwords, and tokens should never be committed. If they are, rotate them immediately. GitHub's push protection now stops many known key types at `git push`, including Anthropic API keys, on public repositories. If a push is blocked for a secret, take the key out of the commit and rotate it. Treat this as a safety net, not a substitute for .gitignore.
 
 ```bash
 # The deploy checklist in terminal commands:
@@ -56,7 +56,7 @@ Go to netlify.com and sign up with your GitHub account. Click "Add new project" 
 
 Netlify asks for two settings. Build command: npm run build. Publish directory: dist (for Vite projects; check your build tool if you use something else). Leave everything else as default.
 
-Confirm with the deploy button at the bottom of the page. Netlify clones your repo, runs the build, and publishes the output. In about 60-90 seconds, you have a URL. Click it. Your project is on the internet.
+Confirm with the Publish button at the bottom of the page. Netlify clones your repo, runs the build, and publishes the output. In about 60-90 seconds, you have a URL. Click it. Your project is on the internet.
 
 From now on, every push to your main branch triggers an automatic rebuild and redeploy. You do not need to visit Netlify again unless you are changing settings.
 
@@ -94,14 +94,24 @@ Build error: something in your code that works in dev but fails in production (o
 
 Read the error. Fix the cause. Push again. Netlify rebuilds automatically.
 
-:::exercise{title="Deploy Your Project"}
+::::exercise{title="Deploy Your Project"}
+
+:::prereq
+You will need two things set up before starting this exercise:
+
+- **GitHub credentials configured locally.** You need to be able to push code from your terminal to GitHub. If you have not done this yet, follow GitHub's guide to [setting up authentication](https://docs.github.com/en/get-started/getting-started-with-git/set-up-git#authenticating-with-github-from-git). The easiest option is HTTPS with a personal access token or the GitHub CLI (`gh auth login`).
+- **A Netlify account connected to GitHub.** If you made a Netlify account with an email address in Level 00, you can keep it; Netlify asks for GitHub access when you import a repository. Otherwise, sign up at [netlify.com](https://www.netlify.com) using your GitHub account. The free tier is all you need.
+:::
+
 - Take the project you have been building (or create a fresh one with `npm create vite@latest my-site -- --template react`).
 - Make sure it builds: `npm run build`.
-- Create a GitHub repo and push your code.
-- Sign up for Netlify, import the repo, set build command to `npm run build` and publish directory to `dist`.
-- Deploy. Click the URL. You are on the internet.
+- If the project is not a Git repository yet, initialize it: `git init && git add . && git commit -m "Initial commit"`
+- Go to [github.com/new](https://github.com/new) and create a new repository. Give it any name and leave everything else as default. Do not initialize it with a README.
+- GitHub shows you setup instructions. Copy the lines under "push an existing repository from the command line" and run them in your terminal.
+- In Netlify, import the repo, set build command to `npm run build` and publish directory to `dist`.
+- Click Publish. Click the URL. You are on the internet.
 - Change something in your code, commit, push, and watch Netlify auto-deploy the update.
-:::
+::::
 
 :::resources{title="Go Deeper"}
 - [Netlify Docs: Deploy Overview](https://docs.netlify.com/deploy/deploy-overview/): Everything about how Netlify builds and deploys your site.

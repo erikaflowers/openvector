@@ -61,9 +61,30 @@
   .pill { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
   .pill.paused { color: var(--nogo); border-color: var(--nogo); }
   .pill.live { color: var(--go); border-color: var(--go); }
+  .auto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+  .auto-switch { flex: 1 1 260px; min-height: 52px; border-radius: 12px; border: 2px solid var(--nogo); background: var(--panel); color: var(--nogo); font-size: 18px; font-weight: 800; letter-spacing: .01em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .auto-switch.on { border-color: var(--go); background: var(--go); color: #fff; }
+  .auto-switch .knob { width: 34px; height: 20px; border-radius: 999px; background: currentColor; opacity: .35; position: relative; }
+  .auto-switch .knob::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--panel); transition: left .15s; }
+  .auto-switch.on .knob { opacity: .5; } .auto-switch.on .knob::after { left: 17px; }
+  .auto-meta { flex: 1 1 200px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .auto .btn { min-height: 52px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   td, th { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
   pre.log { background: var(--code); border-radius: 8px; padding: 10px; font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; }
+  .card.slim { padding: 14px 16px; }
+  .slim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .rec { font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+  .rec.ok { color: var(--go); } .rec.look { color: var(--warn); }
+  .slim-line { font-size: 16px; line-height: 1.4; }
+  .small { font-size: 13px; } .warn { color: var(--warn); margin-top: 6px; }
+  .actions.big .btn { flex: 1; min-height: 48px; font-size: 16px; }
+  details.more { margin-top: 10px; } details.more[open] { border-top: 1px solid var(--line); padding-top: 8px; }
+  .linkbtn { background: none; border: 0; color: var(--accent); padding: 0; cursor: pointer; font: inherit; }
+  .inbox-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .inbox-head h2 { margin: 0; }
+  .card.summary { font-size: 14px; }
+  details.report > summary { font-size: 14px; margin: 12px 0; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; max-width: 90vw; }
 </style>
 </head>
@@ -72,7 +93,11 @@
   <h1>Open Vector Desk</h1>
   <select id="day" aria-label="Day"></select>
   <span class="sp"></span>
-  <button id="pause" class="pill" title="Kill switch for the daily run">…</button>
+  <div class="auto">
+    <button id="pause" class="auto-switch" title="Turns the automatic daily run on or off">…</button>
+    <button id="runnow" class="btn">Run now</button>
+    <div class="auto-meta" id="autometa"></div>
+  </div>
 </header>
 <section id="inbox" style="max-width:860px;margin:0 auto;padding:16px 16px 0"></section>
 <main id="main"><p class="muted">Loading…</p></main>
@@ -95,21 +120,30 @@ const STATUS = {
   failed: 'failed', skipped: 'skipped by editor', 'no-op': 'no change needed', rejected: 'closed', 'dry-run': 'dry run',
 };
 
+// One plain line on what changes, a recommendation, two big buttons. Everything else is one tap away.
+const recommend = (x) => !x.conflict && x.audit === 'pass' && x.confidence !== 'low';
 function inboxCard(x) {
-  return `<div class="card" data-pr="${x.pr}">
-    <div class="chips"><span class="chip ${esc(x.tier)}">${esc(x.tier)}</span>
-      <span class="chip ${x.audit === 'pass' ? 'pass' : 'fail'}">audit ${esc(x.audit)}</span>
-      <span class="chip">opened ${esc(x.opened)}</span>
-      <a class="chip" href="${esc(x.url)}" target="_blank" rel="noopener">PR #${x.pr}</a></div>
-    <h3>${esc(x.title)}</h3>
-    <div class="row files">${x.files.map((f) => `<code>${esc(f)}</code>`).join(' ')}</div>
-    ${x.publicNote ? `<div class="note">${esc(x.publicNote)}</div>` : ''}
-    ${x.what ? `<div class="row"><span class="k">Change</span>${esc(x.what)}</div>` : ''}
-    ${x.why ? `<div class="row"><span class="k">Why</span>${esc(x.why)}</div>` : ''}
-    ${x.auditSummary ? `<div class="row"><span class="k">Audit</span>${esc(x.auditSummary)}</div>` : ''}
-    ${x.date && x.id ? `<details data-diff="${esc(x.id)}" data-date="${esc(x.date)}"><summary>Diff</summary><pre class="diff">Loading…</pre></details>` : `<div class="row"><a href="${esc(x.url)}/files" target="_blank" rel="noopener">View diff on GitHub</a></div>`}
-    <div class="actions"><button class="btn go" data-act="go">${x.audit === 'pass' ? 'Go: merge' : 'Go anyway'}</button><button class="btn nogo" data-act="nogo">No-go: close PR</button><button class="btn" data-act="note">Note</button></div>
-    <textarea placeholder="Optional: why? The next brief reads this."></textarea>
+  if (x.conflict) return `<div class="card slim" data-pr="${x.pr}"><div class="slim-top"><span class="rec">Being redrafted</span><span class="muted small">#${x.pr}</span></div>
+    <div class="slim-line">${esc(x.publicNote || x.title)}</div>
+    <div class="small muted">A newer change touched the same lesson. The next run rewrites this on the current site and it comes back here. Nothing to do, unless you want to drop it.</div>
+    <div class="actions"><button class="btn nogo" data-act="nogo">No-go: drop it</button></div>
+    <textarea placeholder="Why? The next brief reads this."></textarea></div>`;
+  const rec = recommend(x);
+  return `<div class="card slim" data-pr="${x.pr}">
+    <div class="slim-top"><span class="rec ${rec ? 'ok' : 'look'}">${rec ? 'Recommend: Go' : 'Look closer'}</span><span class="muted small">${esc(x.tier)} · #${x.pr}</span></div>
+    <div class="slim-line">${esc(x.publicNote || x.title)}</div>
+    ${rec ? '' : `<div class="small warn">${x.audit !== 'pass' ? 'The audit flagged something.' : 'Low confidence.'} ${esc((x.auditSummary || '').split('. ')[0])}.</div>`}
+    <div class="actions big"><button class="btn go" data-act="go">Go</button><button class="btn nogo" data-act="nogo">No-go</button></div>
+    <details class="more"><summary>Details</summary>
+      <div class="row"><span class="k">Title</span>${esc(x.title)}</div>
+      <div class="row files">${x.files.map((f) => `<code>${esc(f)}</code>`).join(' ')}</div>
+      ${x.what ? `<div class="row"><span class="k">Change</span>${esc(x.what)}</div>` : ''}
+      ${x.why ? `<div class="row"><span class="k">Why</span>${esc(x.why)}</div>` : ''}
+      ${x.auditSummary ? `<div class="row"><span class="k">Audit</span>${esc(x.auditSummary)}</div>` : ''}
+      ${x.date && x.id ? `<details data-diff="${esc(x.id)}" data-date="${esc(x.date)}"><summary>Diff</summary><pre class="diff">Loading…</pre></details>` : ''}
+      <div class="row"><a href="${esc(x.url)}/files" target="_blank" rel="noopener">Open on GitHub</a> · <button class="linkbtn" data-act="note">Add a note</button></div>
+      <textarea placeholder="Why? The next brief reads this."></textarea>
+    </details>
   </div>`;
 }
 
@@ -117,10 +151,25 @@ async function loadInbox() {
   const items = await api('/api/inbox').catch(() => null);
   const el = $('#inbox');
   if (!items) { el.innerHTML = '<p class="muted">Could not load open PRs.</p>'; return; }
+  const recs = items.filter(recommend);
+  items.sort((a, b) => (a.conflict - b.conflict) || (recommend(a) - recommend(b)));   // "Look closer" first, redrafts last
+  const waiting = items.filter((x) => !x.conflict).length;
   el.innerHTML = items.length
-    ? `<h2>Inbox: ${items.length} change${items.length > 1 ? 's' : ''} waiting for you</h2>` + items.map(inboxCard).join('')
-    : '<h2>Inbox</h2><div class="card muted">Nothing waiting for you. Every open change has been decided.</div>';
+    ? `<div class="inbox-head"><h2>${waiting ? `${waiting} waiting for you` : 'Nothing needs you'}</h2>${recs.length ? `<button class="btn go" id="goall">Go on all ${recs.length} recommended</button>` : ''}</div>`
+      + items.map(inboxCard).join('')
+    : '<h2>Inbox</h2><div class="card muted">All caught up. Nothing is waiting for you.</div>';
   bindCards(el, null);
+  $('#goall')?.addEventListener('click', async (e) => {
+    if (!confirm(`Merge all ${recs.length} recommended changes? Each goes live in about 2 minutes.`)) return;
+    e.target.disabled = true;
+    let done = 0;
+    for (const x of recs) {
+      e.target.textContent = `Merging ${++done}/${recs.length}…`;
+      try { await api('/api/decision', { pr: x.pr, decision: 'go', note: 'approved in bulk (recommended)' }); } catch { /* shown on reload */ }
+    }
+    toast(`Approved ${recs.length}`);
+    load($('#day').value);
+  });
 }
 
 async function load(date) {
@@ -135,6 +184,11 @@ async function load(date) {
   if (!b) {
     h += `<p class="headline">No brief for ${esc(date)}. The run may have failed. See the log below.</p>`;
   } else {
+    const sw = d.sweep;
+    h += `<div class="card summary"><b>${esc(date)}:</b> ${d.prs.filter((p) => p.status === 'merged').length} shipped`
+      + `${sw ? ` · ${sw.checked.length} lessons re-checked, ${sw.checked.filter((c) => c.status === 'needs-update').length} needed fixes · <b>${sw.coverage.covered}/${sw.coverage.total}</b> lessons verified in the last ${sw.coverage.targetDays} days` : ''}`
+      + ` · $${d.cost.toFixed(2)}</div>`;
+    h += `<details class="report"><summary>Full report for ${esc(date)}</summary>`;
     h += `<p class="headline">${esc(b.headline)}</p>`;
     const t1 = b.changes.filter((c) => c.tier === 'T1'), t0 = b.changes.filter((c) => c.tier === 'T0');
     h += `<div class="stats">
@@ -155,6 +209,7 @@ async function load(date) {
   if (d.digest) h += `<h2>Email digest</h2><div class="card">${esc(d.digest.status)}${d.digest.url ? ` · <a href="${esc(d.digest.url)}" target="_blank" rel="noopener">open in Buttondown</a>` : ''}</div>`;
   const st = await api('/api/status');
   h += `<h2>Last run log</h2><pre class="log">${esc(st.lastLog)}</pre><p class="muted">Crawl: ${d.collected} new items. Phase ${st.phase}.</p>`;
+  if (b) h += `</details>`;
   $('#main').innerHTML = h;
   bind(date);
 }
@@ -239,6 +294,7 @@ function bindCards(root, date) {
   root.querySelectorAll('.card [data-act]').forEach((b) => b.addEventListener('click', async () => {
     const card = b.closest('.card'), ta = $('textarea', card), act = b.dataset.act;
     if (act === 'note' && ta.style.display !== 'block') { ta.style.display = 'block'; ta.focus(); b.textContent = 'Save note'; return; }
+    if (act === 'nogo' && card.dataset.pr && !ta.value && !confirm('Close this change without merging?')) return;
     if (act === 'go' && b.textContent.includes('anyway') && !confirm('The audit failed on this one. Merge anyway?')) return;
     card.querySelectorAll('button').forEach((x) => (x.disabled = true));
     try {
@@ -253,15 +309,30 @@ function bindCards(root, date) {
 }
 
 async function pauseState(s) {
-  const b = $('#pause');
-  b.textContent = s.paused ? 'Paused' : 'Live';
-  b.className = `pill ${s.paused ? 'paused' : 'live'}`;
+  const b = $('#pause'), on = !s.paused;
+  b.innerHTML = `<span class="knob"></span>Automation is ${on ? 'ON' : 'OFF'}`;
+  b.className = `auto-switch${on ? ' on' : ''}`;
+  b.setAttribute('aria-pressed', String(on));
   b.onclick = async () => {
-    if (!confirm(s.paused ? 'Resume the daily run?' : 'Pause the daily run? Nothing runs until you resume.')) return;
-    const r = await api('/api/pause', { paused: !s.paused });
+    if (!confirm(on ? 'Turn automation OFF? Nothing runs on its own until you turn it back on. Run now still works.'
+      : 'Turn automation ON? One run then happens each month, the first morning after the 1st (about $2 of Claude usage).')) return;
+    const r = await api('/api/pause', { paused: on });
     pauseState({ ...s, paused: r.paused });
   };
+  const run = $('#runnow');
+  const over = s.monthCap != null && s.monthUsd >= s.monthCap;
+  run.disabled = !!s.running || over;
+  run.textContent = s.running ? 'Running…' : over ? 'Budget spent' : 'Run now';
+  run.onclick = async () => {
+    if (!confirm('Start a full run now? It takes 20-40 minutes and uses about $2 of Claude usage.')) return;
+    try { await api('/api/run', {}); toast('Run started. The brief lands here when it finishes.'); pauseState({ ...s, running: true }); }
+    catch (e) { toast(`Failed: ${e.message}`); }
+  };
+  $('#autometa').innerHTML = `${on ? 'Runs once a month, the first morning after the 1st.' : 'Manual only: press Run now.'}`
+    + `<br>This month: <b>$${(s.monthUsd || 0).toFixed(2)}</b>${s.monthCap != null ? ` of $${s.monthCap} budget` : ''}`
+    + ` · last run ${esc(s.latest || 'none')}: $${(s.latestCost || 0).toFixed(2)}`;
 }
+setInterval(async () => { try { pauseState(await api('/api/status')); } catch {} }, 30000);
 
 (async () => {
   const days = await api('/api/days');
